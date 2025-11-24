@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Sign up — ARTifacts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <section class="auth-right">
+      <div class="brand">
+        <img src="/assets/logo.svg" alt="ARTifacts logo" class="small-logo">
+        <h2>Create your account</h2>
+        <p class="muted">Join ARTifacts — artists and viewers welcome</p>
+      </div>
+
+      <form id="signupForm" class="form">
+        <label>Username
+          <input type="text" id="signupUsername" required placeholder="artlover">
+        </label>
+
+        <label>Email
+          <input type="email" id="signupEmail" required placeholder="you@example.com">
+        </label>
+
+        <label>Password
+          <input type="password" id="signupPassword" required placeholder="8+ characters">
+        </label>
+
+        <button type="submit" class="btn primary">Create account</button>
+
+        <p class="small muted">Already have an account? <a href="login.html">Sign in</a></p>
+        <p id="signupError" class="small error" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <div class="auth-left">
+      <img src="assets/logo.png" alt="ARTifacts Logo" class="big-logo">
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('signupUsername').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const pass = document.getElementById('signupPassword').value;
+      try {
+        await auth.signup({ username, email, password: pass });
+        window.location.href = 'home.html';
+      } catch (err) {
+        document.getElementById('signupError').textContent = err.message;
+      }
+    });
+  </script>
+  <script src="js/database.js"></script>
+<script src="js/auth.js"></script>
+
+<footer class="page-footer">
+    By: Besares, Mallo, Tabjan
+</footer>
+
+</body>
+</html>

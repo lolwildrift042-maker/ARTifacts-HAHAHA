@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Artist Station — ARTifacts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="left"><a href="home.html" class="btn ghost">Back</a></div>
+    <div class="right"></div>
+  </header>
+
+  <main class="container">
+    <section id="stationHeader" class="station-header">
+      <!-- artist info populated by JS -->
+    </section>
+
+    <section id="gallery" class="grid"></section>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/station.js"></script>
+  <script>
+    // read id from query params
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    if (!id) {
+      document.body.innerHTML = '<main class="container"><p class="muted">No artist specified.</p></main>';
+    } else {
+      station.renderArtist(id);
+    }
+  </script>
+  
+</body>
+</html>

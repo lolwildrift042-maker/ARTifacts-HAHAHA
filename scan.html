@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scan — ARTifacts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .scanner-wrap { max-width:900px; margin:24px auto; padding:12px; }
+    #reader { width:100%; min-height:360px; border-radius:12px; overflow:hidden; }
+    .scan-footer { display:flex; gap:12px; justify-content:center; margin-top:12px; }
+  </style>
+</head>
+<body>
+  <header class="site-header small">
+    <div class="left"><a href="home.html" class="btn ghost">Back</a></div>
+    <div class="right"></div>
+  </header>
+
+  <main class="container scanner-wrap">
+    <h2>Scan Artist QR</h2>
+    <div id="reader"></div>
+
+    <div class="scan-footer">
+      <button id="btnStop" class="btn ghost">Stop</button>
+      <a href="home.html" class="btn">Manual</a>
+    </div>
+  </main>
+
+  <!-- html5-qrcode CDN -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/minified/html5-qrcode.min.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/scanner.js"></script>
+  <script>
+    // start scanner
+    (async () => {
+      try {
+        await scanner.start(document.getElementById('reader'), (result) => {
+          // result contains decoded string; expect artist id or code
+          // try to resolve artist
+          const payload = result.trim();
+          const artist = db.findArtistByCode(payload) || db.findArtistById(payload);
+          if (artist) {
+            scanner.stop();
+            window.location.href = `station.html?id=${encodeURIComponent(artist.id)}`;
+          } else {
+            // if payload is an art id, open AR
+            const art = db.findArtworkById(payload);
+            if (art) {
+              scanner.stop();
+              window.location.href = `ar.html?art=${encodeURIComponent(art.id)}`;
+            } else {
+              alert('Scanned code: ' + payload + '\nNo matching artist or artwork found.');
+            }
+          }
+        });
+      } catch (err) {
+        alert('Camera access failed: ' + err.message);
+      }
+    })();
+
+    document.getElementById('btnStop').addEventListener('click', () => {
+      scanner.stop();
+    });
+  </script>
+  
+</body>
+</html>

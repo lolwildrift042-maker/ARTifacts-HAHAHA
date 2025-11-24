@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Home — ARTifacts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="left">
+      <img src="/assets/logo.svg" alt="ARTifacts" class="brand-logo" />
+      <h1 class="site-title">ARTifacts</h1>
+    </div>
+    <div class="right">
+      <button id="logoutBtn" class="btn ghost">Log out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-card">
+      <h2>Explore artworks in AR</h2>
+      <p class="muted">Scan a QR code to open an Artist Station or enter the code manually.</p>
+
+      <div class="actions">
+        <a class="btn primary" href="scan.html">Scan QR Code</a>
+
+        <div class="manual">
+          <input id="manualCode" placeholder="Enter artist code (e.g. ART-001)" />
+          <button id="manualGo" class="btn">Open</button>
+        </div>
+
+        <a class="btn ghost" href="admin.html">Admin: Upload Artwork</a>
+      </div>
+    </section>
+
+    <section id="featured" class="grid">
+      <!-- populate featured artists -->
+    </section>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/station.js"></script>
+  <script>
+    // Ensure authenticated; otherwise redirect to login
+    if (!auth.currentUser()) {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      auth.logout();
+      window.location.href = 'login.html';
+    });
+
+    document.getElementById('manualGo').addEventListener('click', () => {
+      const code = document.getElementById('manualCode').value.trim();
+      if (!code) return alert('Enter an artist code.');
+      // find artist by code
+      const artist = db.findArtistByCode(code);
+      if (!artist) return alert('Artist not found.');
+      window.location.href = `station.html?id=${encodeURIComponent(artist.id)}`;
+    });
+
+    // Render featured artists
+    (function renderFeatured(){
+      const container = document.getElementById('featured');
+      const artists = db.getFeatured();
+      if (!artists.length) {
+        container.innerHTML = '<p class="muted">No artists yet — upload from the admin page.</p>';
+        return;
+      }
+      container.innerHTML = artists.map(a => `
+        <article class="card">
+          <div class="card-media" style="background-image:url(${a.artworks?.[0]?.src || 'assets/placeholder-art.jpg'})"></div>
+          <div class="card-body">
+            <h3>${a.name}</h3>
+            <p class="muted small">${a.bio || ''}</p>
+            <div class="card-actions">
+              <a class="btn small" href="station.html?id=${encodeURIComponent(a.id)}">Open Station</a>
+              <a class="btn small ghost" href="ar.html?art=${encodeURIComponent(a.artworks?.[0]?.id || '')}">View AR</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    })();
+  </script>
+  
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Admin — ARTifacts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>.admin-grid{display:grid;grid-template-columns:1fr;gap:12px;max-width:900px;margin:24px auto}</style>
+</head>
+<body>
+  <header class="site-header small">
+    <div class="left"><a href="home.html" class="btn ghost">Back</a></div>
+    <div class="right"></div>
+  </header>
+
+  <main class="container">
+    <h2>Admin: Create Artist & Upload Artwork</h2>
+    <div class="admin-grid">
+      <form id="artistForm" class="card">
+        <label>Artist Name<input id="artistName" required></label>
+        <label>Artist Code (short, e.g. ART-001)<input id="artistCode" required></label>
+        <label>Bio<textarea id="artistBio"></textarea></label>
+        <button type="submit" class="btn primary">Create Artist</button>
+        <p id="artistResult" class="small muted"></p>
+      </form>
+
+      <form id="uploadForm" class="card">
+        <label>Choose Artist
+          <select id="uploadArtist"></select>
+        </label>
+
+        <label>Artwork Title<input id="artTitle" required></label>
+        <label>Choose Image<input type="file" id="artFile" accept="image/*" required></label>
+        <button type="submit" class="btn">Upload Artwork</button>
+        <p id="uploadResult" class="small muted"></p>
+      </form>
+
+      <section class="card">
+        <h3>Existing Artists</h3>
+        <div id="artistsList" class="stack"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script>
+    // init selects & lists
+    function refreshArtistsUI(){
+      const sel = document.getElementById('uploadArtist');
+      const list = document.getElementById('artistsList');
+      const artists = db.getAllArtists();
+      sel.innerHTML = artists.map(a => `<option value="${a.id}">${a.name} (${a.code})</option>`).join('');
+      list.innerHTML = artists.map(a => `<div class="item"><strong>${a.name}</strong><div class="muted small">${a.code}</div></div>`).join('');
+    }
+    refreshArtistsUI();
+
+    document.getElementById('artistForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('artistName').value.trim();
+      const code = document.getElementById('artistCode').value.trim();
+      const bio = document.getElementById('artistBio').value.trim();
+      try {
+        const artist = db.createArtist({ name, code, bio });
+        document.getElementById('artistResult').textContent = 'Created: ' + artist.name;
+        refreshArtistsUI();
+        document.getElementById('artistForm').reset();
+      } catch (err) {
+        document.getElementById('artistResult').textContent = err.message;
+      }
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const artistId = document.getElementById('uploadArtist').value;
+      const title = document.getElementById('artTitle').value.trim();
+      const file = document.getElementById('artFile').files[0];
+      if (!file) return alert('Choose an image.');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const src = reader.result;
+        const art = db.addArtwork(artistId, { title, src });
+        document.getElementById('uploadResult').textContent = 'Uploaded: ' + art.title;
+        document.getElementById('uploadForm').reset();
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+  
+</body>
+</html>

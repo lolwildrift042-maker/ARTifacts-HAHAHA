@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>AR View — ARTifacts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ar-canvas { position:relative; max-width:900px; margin:12px auto; border-radius:12px; overflow:hidden; background:#111; min-height:480px; }
+    #cameraView { width:100%; height:100%; object-fit:cover; display:block; }
+    .ar-overlay { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:80%; max-height:80%; touch-action: none; cursor:grab; }
+    .ar-controls{ display:flex; gap:8px; justify-content:center; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <header class="site-header small">
+    <div class="left"><a href="home.html" class="btn ghost">Back</a></div>
+  </header>
+
+  <main class="container">
+    <h2>AR Simulation</h2>
+    <p class="muted">Position the artwork over the camera feed and tap "Capture" to save a snapshot.</p>
+
+    <div class="ar-canvas" id="arCanvas">
+      <video id="cameraView" autoplay playsinline></video>
+      <img id="artOverlay" class="ar-overlay" alt="AR artwork" src="" draggable="false" />
+    </div>
+
+    <div class="ar-controls">
+      <button id="btnToggleCam" class="btn">Use Camera</button>
+      <button id="btnCapture" class="btn primary">Capture</button>
+      <a id="downloadLink" class="btn ghost" style="display:none">Download</a>
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/ar.js"></script>
+  <script>
+    // Read art id
+    const params = new URLSearchParams(location.search);
+    const artId = params.get('art');
+
+    (async function init(){
+      const art = artId ? db.findArtworkById(artId) : db.getAnyArtwork();
+      if (!art) {
+        alert('No artwork available. Upload one via Admin.');
+        return;
+      }
+      await ar.init(document.getElementById('cameraView'), document.getElementById('artOverlay'));
+      document.getElementById('artOverlay').src = art.src;
+      // wire controls
+      document.getElementById('btnToggleCam').addEventListener('click', () => ar.toggleCamera());
+      document.getElementById('btnCapture').addEventListener('click', async () => {
+        const blob = await ar.capture(document.getElementById('arCanvas'));
+        const url = URL.createObjectURL(blob);
+        const dl = document.getElementById('downloadLink');
+        dl.href = url;
+        dl.download = `artifacts-capture-${Date.now()}.png`;
+        dl.style.display = 'inline-block';
+      });
+    })();
+  </script>
+  
+</body>
+</html>
